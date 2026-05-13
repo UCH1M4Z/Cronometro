@@ -43,6 +43,15 @@ function Navbar() {
         >
           Stopwatch
         </Link>
+        <Link
+          to="/calendar"
+          className="
+          hover:text-blue-400
+          transition
+          "
+        >
+          Calendar
+        </Link>
 
       </nav>
 

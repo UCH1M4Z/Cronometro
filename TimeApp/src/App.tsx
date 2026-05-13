@@ -7,6 +7,7 @@ import Navbar from "./components/Navbar"
 
 import ClockPage from "./pages/ClockPage"
 import StopwatchPage from "./pages/StopwatchPage"
+import CalendarPage from "./pages/CalendarPage"
 
 function App() {
 
@@ -33,7 +34,10 @@ function App() {
           path="/stopwatch"
           element={<StopwatchPage />}
         />
-
+        <Route
+          path="/calendar"
+          element={<CalendarPage />}
+        />
       </Routes>
 
     </div>

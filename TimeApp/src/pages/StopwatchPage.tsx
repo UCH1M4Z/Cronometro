@@ -5,21 +5,46 @@ import {
 
 function StopwatchPage() {
 
-  const [time, setTime] =
-    useState<number>(0)
-
   const [running, setRunning] =
     useState<boolean>(false)
 
+  const [startTime, setStartTime] =
+    useState<number | null>(null)
+
+  const [elapsed, setElapsed] =
+    useState<number>(0)
+
   useEffect(() => {
 
-    const savedTime =
+    const savedRunning =
       localStorage.getItem(
-        "stopwatch-time"
+        "sw-running"
       )
 
-    if (savedTime) {
-      setTime(Number(savedTime))
+    const savedStartTime =
+      localStorage.getItem(
+        "sw-start-time"
+      )
+
+    const savedElapsed =
+      localStorage.getItem(
+        "sw-elapsed"
+      )
+
+    if (savedElapsed) {
+      setElapsed(Number(savedElapsed))
+    }
+
+    if (
+      savedRunning === "true" &&
+      savedStartTime
+    ) {
+
+      setRunning(true)
+
+      setStartTime(
+        Number(savedStartTime)
+      )
     }
 
   }, [])
@@ -27,38 +52,109 @@ function StopwatchPage() {
   useEffect(() => {
 
     localStorage.setItem(
-      "stopwatch-time",
-      time.toString()
+      "sw-running",
+      running.toString()
     )
 
-  }, [time])
+    localStorage.setItem(
+      "sw-elapsed",
+      elapsed.toString()
+    )
+
+    if (startTime !== null) {
+
+      localStorage.setItem(
+        "sw-start-time",
+        startTime.toString()
+      )
+    }
+
+  }, [
+    running,
+    elapsed,
+    startTime
+  ])
 
   useEffect(() => {
 
     let interval: number
 
-    if (running) {
+    if (
+      running &&
+      startTime !== null
+    ) {
 
       interval = setInterval(() => {
 
-        setTime(prev => prev + 1)
+        const now = Date.now()
+
+        const difference =
+          Math.floor(
+            (now - startTime) / 1000
+          )
+
+        setElapsed(difference)
 
       }, 1000)
-
     }
 
-    return () => clearInterval(interval)
+    return () =>
+      clearInterval(interval)
 
-  }, [running])
+  }, [
+    running,
+    startTime
+  ])
+
+  const handleStart = () => {
+
+    if (!running) {
+
+      const now = Date.now()
+
+      setStartTime(
+        now - elapsed * 1000
+      )
+
+      setRunning(true)
+    }
+  }
+
+  const handlePause = () => {
+    setRunning(false)
+  }
+
+  const handleReset = () => {
+
+    setRunning(false)
+
+    setElapsed(0)
+
+    setStartTime(null)
+
+    localStorage.removeItem(
+      "sw-running"
+    )
+
+    localStorage.removeItem(
+      "sw-start-time"
+    )
+
+    localStorage.removeItem(
+      "sw-elapsed"
+    )
+  }
 
   const hours =
-    Math.floor(time / 3600)
+    Math.floor(elapsed / 3600)
 
   const minutes =
-    Math.floor((time % 3600) / 60)
+    Math.floor(
+      (elapsed % 3600) / 60
+    )
 
   const seconds =
-    time % 60
+    elapsed % 60
 
   const formattedTime =
     `${String(hours).padStart(2, "0")}:` +
@@ -96,9 +192,7 @@ function StopwatchPage() {
       >
 
         <button
-          onClick={() =>
-            setRunning(true)
-          }
+          onClick={handleStart}
           className="
           bg-green-500
           hover:bg-green-600
@@ -113,9 +207,7 @@ function StopwatchPage() {
         </button>
 
         <button
-          onClick={() =>
-            setRunning(false)
-          }
+          onClick={handlePause}
           className="
           bg-yellow-500
           hover:bg-yellow-600
@@ -130,12 +222,7 @@ function StopwatchPage() {
         </button>
 
         <button
-          onClick={() => {
-
-            setRunning(false)
-            setTime(0)
-
-          }}
+          onClick={handleReset}
           className="
           bg-red-500
           hover:bg-red-600
